@@ -1,0 +1,72 @@
+
+import discord
+from discord import app_commands
+import os
+
+TOKEN = os.getenv("DISCORD_TOKEN")
+
+intents = discord.Intents.default()
+client = discord.Client(intents=intents)
+tree = app_commands.CommandTree(client)
+
+@client.event
+async def on_ready():
+    await tree.sync()
+    print(f"IMPÉRIO SENSI online: {client.user}")
+
+@tree.command(name="ajuda", description="Mostra os comandos do IMPÉRIO SENSI")
+async def ajuda(interaction: discord.Interaction):
+    await interaction.response.send_message(
+        "**👑 IMPÉRIO SENSI**\n"
+        "`/sensi` - Sugestão de sensibilidade\n"
+        "`/hud` - Sugestão de HUD\n"
+        "`/dpi` - Orientação sobre DPI"
+    )
+
+@tree.command(name="sensi", description="Receba uma sugestão de sensibilidade")
+@app_commands.describe(celular="Modelo do celular", estilo="Seu estilo de jogo")
+@app_commands.choices(estilo=[
+    app_commands.Choice(name="Puxar capa", value="capa"),
+    app_commands.Choice(name="Precisão", value="precisao"),
+    app_commands.Choice(name="Equilibrado", value="equilibrado")
+])
+async def sensi(interaction: discord.Interaction, celular: str, estilo: app_commands.Choice[str]):
+    valores = {
+        "capa": (190, 185, 180, 175, 165, 150),
+        "precisao": (175, 170, 165, 160, 150, 140),
+        "equilibrado": (185, 180, 175, 170, 160, 145)
+    }
+    geral, red, duas, quatro, awm, olhar = valores[estilo.value]
+
+    await interaction.response.send_message(
+        f"👑 **IMPÉRIO SENSI | SLVA**\n"
+        f"📱 Celular: {celular}\n"
+        f"🎮 Estilo: {estilo.name}\n\n"
+        f"🔴 Geral: {geral}\n"
+        f"🔴 Red Dot: {red}\n"
+        f"🔴 2x: {duas}\n"
+        f"🔴 4x: {quatro}\n"
+        f"🔴 AWM: {awm}\n"
+        f"🔴 Olhadinha: {olhar}\n\n"
+        "⚠️ Sugestão inicial. Ajuste conforme sua jogabilidade."
+    )
+
+@tree.command(name="dpi", description="Receba orientação sobre DPI")
+@app_commands.describe(dpi_atual="Sua DPI atual")
+async def dpi(interaction: discord.Interaction, dpi_atual: int):
+    await interaction.response.send_message(
+        f"📱 Sua DPI informada: {dpi_atual}\n"
+        "👑 IMPÉRIO SENSI | SLVA\n"
+        "Teste sua configuração atual antes de fazer alterações."
+    )
+
+@tree.command(name="hud", description="Receba uma sugestão de HUD")
+async def hud(interaction: discord.Interaction):
+    await interaction.response.send_message(
+        "👑 **IMPÉRIO SENSI | HUD**\n"
+        "Comece com um HUD de 3 ou 4 dedos, "
+        "ajustando os botões ao tamanho da sua tela e conforto."
+    )
+
+client.run(TOKEN)
+
