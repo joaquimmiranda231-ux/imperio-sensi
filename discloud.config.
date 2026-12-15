@@ -1,0 +1,4 @@
+NAME=IMPERIO-SENSI
+TYPE=bot
+MAIN=main.py
+RAM=300
